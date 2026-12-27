@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowDown,
   ArrowUpRight,
   ArrowUp,
   Github,
@@ -10,12 +9,10 @@ import {
   X,
   Download,
   Plus,
-  GraduationCap,
 } from "lucide-react";
-import Knot from "./Knot";
+import Showcase, { Cat } from "./Showcase";
 const LINKS = {
   email: "mailto:zguo7940@usc.edu",
-  phone: "tel:+13236986485",
   linkedin: "https://www.linkedin.com/in/zhengjiaguo/",
   github: "https://github.com/ggggzj",
   scholar: "https://scholar.google.com/citations?user=7hLJq8UAAAAJ",
@@ -24,15 +21,14 @@ const experiences = [
   {
     role: "Software Engineer Intern",
     company: "SolaView",
-    location: "Toronto, Canada",
+    location: "Toronto, Canada (remote)",
     period: "Aug 2026 – Present",
     current: true,
     tech: ["Flutter", "Supabase", "PostgreSQL", "iOS", "Android"],
     bullets: [
       "Shipped features and fixes to a bilingual Flutter and Supabase app for finding courts, organizing games, and trading gear",
       "Optimized Flutter map cold-start by deferring tile loads until remote config resolved, cutting redundant requests 50%",
-      "Diagnosed a silent CDN failure serving corrupt map tiles behind HTTP 200, then blocked recurrence with a regression test",
-      "Prevented an insecure Flutter Web release in code review by finding Supabase JWT session restore on anonymous pages",
+      "I blocked a web release after finding two access-control issues in code review, including 11 write actions available to signed-out users.",
       "Refactored duplicated auth and loading logic into one reusable Flutter widget, shipping a global create action on iOS and Android",
       "Shipped Frisbee as a new sport end to end with an additive PostgreSQL migration, adding no table, RPC, or type change",
     ],
@@ -46,18 +42,15 @@ const experiences = [
     tech: [
       "Python",
       "SQLAlchemy",
-      "Postgres",
       "SQLite",
       "Claude API",
       "Gemini",
       "JSON Schema",
     ],
     bullets: [
-      "Built two nightly LLM pipelines in Python, SQLAlchemy, Postgres and SQLite that triage Hacker News and attribute GitHub traffic",
-      "Cut projected LLM cost from $120 to $11 /month by replacing a 400-items/day design estimate with 121 hours of measured traffic",
+      "I calibrated an LLM judge on 367 examples using Hacker News scores as proxy labels.",
       "Made provider swaps a config change by putting Claude and Gemini behind one Python interface with a shared JSON Schema",
-      "Caught a free model asserting a sharp increase from an empty baseline by replaying stored prompts, keeping Claude in production",
-      "Recovered a launched archive dying at exit 126 before any logging ran, restoring collection to 28 straight nights, zero failures",
+      "I replayed three prompts to evaluate GLM. It reported an increase in every case despite missing baseline data, so I kept Claude in production.",
       "Kept LLM mistakes reversible by letting the model write only the judgment layer, above raw API facts and pure Python transforms",
     ],
   },
@@ -77,46 +70,18 @@ const experiences = [
   },
 ];
 
-const currentProject = {
-  title: "BingoCareer — H-1B Job Search Platform",
-  subtitle: "Mar 2026 – Present",
-  tagline: "Chrome Extension · Web App · Backend",
-  description:
-    "A visa-sponsorship job platform built across a Manifest V3 Chrome extension, a React web app, and a FastAPI backend — all reading from one Postgres dataset distilled from raw DOL filings, so every sponsorship badge traces back to a real employer record.",
-  link: "https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe",
-  linkLabel: "Chrome Web Store",
-  tech: [
-    "Chrome Extension (MV3)",
-    "React",
-    "FastAPI",
-    "PostgreSQL",
-    "pandas",
-    "Vercel",
-    "Ollama",
-  ],
-  features: [
-    "Built a visa-sponsorship job platform across a Chrome extension, a React web app, a FastAPI backend, all on one Postgres dataset",
-    "Shipped a Manifest V3 Chrome extension that flags visa-sponsorship history across 4 job boards, reaching 70+ users",
-    "Built the employer lookup behind every badge in pandas and PostgreSQL, turning 555 MB of DOL Excel into 72K queryable records",
-    "Validated a Python rule-based denial classifier at F1 0.95 on a held-out set, scored once after six rounds on a separate dev split",
-    "Benchmarked local Ollama 7B and 14B models against those Python rules on one eval set, and kept the rules after both only tied on F1",
-    "Cut false sponsorship-denial flags from 694 to 153 across 8,607 live postings by adding regex exceptions for ATS legal boilerplate",
-    "Shipped a React job feed on Vercel crawling 43 ATS boards on a schedule, with each employer’s H-1B filing count per posting",
-  ],
-};
-
 const featuredProjects = [
   {
     title: "CoffeeCompass",
     subtitle: "RAG Search Application",
-    date: "Feb 2026 – May 2026",
+    date: "Feb 2025 – May 2025",
     description:
       "Bilingual semantic search over coffee shops: an LLM slot-extractor turns a free-form query into a typed filter schema, then pgvector ANN search and SQL filters run together behind FastAPI.",
     tech: ["FastAPI", "pgvector", "PostgreSQL", "gpt-4o-mini", "HNSW", "k6"],
     highlights: [
       "Served RAG search over 100+ venues at p95 under 250 ms by pairing pgvector ANN search with SQL filters in FastAPI",
       "Ingested 100 shops in under 10 minutes for under $0.50 with a Places API, gpt-4o-mini extraction, and UPSERT pipeline",
-      "Cut prompt-tag errors 80% with an LLM slot-extractor parsing English and Chinese queries into a typed filter schema",
+      "I fixed an agent retry loop by changing the prompt and limiting tool calls. A regression test confirmed that searches fell from seven to one per turn.",
       "Reduced p95 latency 30% with an HNSW index, LRU-cached slot outputs, and batched embeddings, verified by a k6 load test",
     ],
   },
@@ -205,20 +170,20 @@ const projects = [
   {
     name: "BingoCareer",
     type: "Chrome extension · Full stack",
-    date: currentProject.subtitle,
+    date: "Mar 2026 – Present",
     text: "I built a Chrome extension that shows H-1B filing history on LinkedIn, Indeed, Dice and Glassdoor. Each badge links a job listing to employer records from the U.S. Department of Labor.",
-    link: currentProject.link,
+    link: "https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe",
     label: "Chrome Web Store",
-    tech: ["React", "FastAPI", "PostgreSQL", "pandas"],
+    tech: ["React", "FastAPI", "PostgreSQL", "openpyxl"],
     details: [
-      "I converted 555 MB of spreadsheets into 72,000 searchable records for the extension and web app.",
-      "Job boards often include standard legal text. My classifier mistook some of that text for a refusal to sponsor. I added exceptions that reduced false flags from 694 to 153 across 8,607 postings.",
-      "The Python rules scored 0.95 F1 on a held-out test set. Two local language models matched the rules in a separate comparison, so I kept the simpler classifier.",
+      "I used openpyxl to turn 555 MB of filings into 72,000 PostgreSQL records. The extension and React app share a FastAPI backend.",
+      "I deployed a job feed that pairs listings from 43 job boards with employer filing counts.",
+      "On 268 labeled postings, my rules matched the 0.95 F1 score of both 7B and 14B models in Ollama. The rules also had higher precision.",
     ],
   },
   {
     name: "CoffeeCompass",
-    type: "AI search · Solo project",
+    type: "RAG search · Conversational agent",
     date: featuredProjects[0].date,
     text: "I built a search engine for 100+ coffee shops around USC. It turns requests in English or Chinese into filters and ranks matches by meaning. In load tests, 95% of searches took less than 250 ms.",
     link: LINKS.github + "/Coffee-Compass",
@@ -245,16 +210,10 @@ const projects = [
     details: featuredProjects[2].highlights,
   },
 ];
-const results = [
-  ["70+", "Chrome extension users", "BingoCareer", "#bingocareer"],
-  ["78%", "Fewer false sponsorship flags", "BingoCareer", "#bingocareer"],
-  ["50%", "Fewer redundant map requests", "SolaView", "#experience"],
-  ["28", "Consecutive nights without failure", "GenseeAI", "#genseeai"],
-];
 const summaries = [
-  "I cut redundant map requests by 50% by waiting for remote settings before loading tiles. I also traced broken map images to a CDN that returned a success code for corrupt files and added a regression test.",
-  "I built two nightly pipelines to review Hacker News posts and track GitHub traffic. After measuring 121 hours of traffic, I revised the monthly model cost estimate from $120 to $11. I fixed a startup failure and verified 28 consecutive nights of data collection.",
-  "I automated daily log cleanup in Python, cutting manual processing time by 60%. A weekly reporting script saved the product and engineering teams four hours each week.",
+  "I cut redundant map requests by 50% by waiting for remote settings before loading tiles. When the app showed watermarked maps despite successful HTTP responses, I traced the issue to a missing API key. I fixed the tile URL and restored maps on iOS, Android and web. I added a regression test.",
+  "I built two Python pipelines that tracked 30,000 Hacker News posts and 1.16 million ranking snapshots over 33 nights. One flagged AI announcements. The other traced GitHub traffic to referring posts. After I fixed a permissions error, data collection ran for 29 consecutive nights.",
+  "I automated daily log cleanup in Python, cutting manual processing time by about 60%. A weekly reporting script saved the product and engineering teams about four hours each week.",
 ];
 function More({
   items,
@@ -298,11 +257,14 @@ export default function Portfolio() {
       <header>
         <div className="wrap bar">
           <a className="logo" href="#top" aria-label="Zhengjia Guo home">
-            ZG<span>.</span>
+            <Cat />
           </a>
           <nav className={open ? "open" : ""} onClick={() => toggle(false)}>
-            {["Projects", "Experience", "Education", "Contact"].map((n) => (
-              <a key={n} href={"#" + n.toLowerCase()}>
+            {["Work", "Experience", "Education", "Contact"].map((n) => (
+              <a
+                key={n}
+                href={"#" + (n === "Work" ? "projects" : n.toLowerCase())}
+              >
                 {n}
               </a>
             ))}
@@ -326,74 +288,52 @@ export default function Portfolio() {
       </header>
       <main className="wrap">
         <div className="hero">
-          <div className="intro">
-            <div className="eyebrow">
-              <i />
-              Software Engineer &amp; AI Engineer
-            </div>
+          <div>
             <h1>
-              Zhengjia Guo<span>.</span>
+              Zhengjia{" "}
+              <em>
+                Guo
+                <svg aria-hidden="true" viewBox="0 0 190 22">
+                  <path
+                    d="M4 16 Q80 -1 185 6 Q104 6 51 18"
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    pathLength="1"
+                  />
+                </svg>
+              </em>
             </h1>
-            <p>
-              I build search tools and AI systems. My latest project helps job
-              seekers check an employer’s H-1B history without leaving the job
-              listing.
-            </p>
-            <div className="school">
-              <GraduationCap />
-              MS in Computer Science · USC · Dec 2026
-            </div>
             <div className="actions">
-              <a className="primary" href="#projects">
-                View projects <ArrowDown />
-              </a>
               <Social />
+              <a href={LINKS.email}>
+                <Mail />
+                Email me
+              </a>
             </div>
           </div>
-          <Knot />
-        </div>
-        <div className="stats">
-          {results.map(([value, label, company, link]) => (
-            <a key={value} href={link}>
-              <strong>{value}</strong>
-              {label}
-              <small>
-                {company}
-                <ArrowUpRight />
-              </small>
-            </a>
-          ))}
-        </div>
-        <section id="projects">
-          <h2>Selected projects</h2>
-          <div className="grid">
-            {projects.map((p, i) => (
-              <article key={p.name} id={i === 0 ? "bingocareer" : undefined}>
-                <small>{p.type}</small>
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-                {i === 0 && (
-                  <p>
-                    Across 8,607 listings, I reduced false sponsorship denials
-                    from 694 to 153.
-                  </p>
-                )}
-                <div className="tech">{p.tech.join("  ·  ")}</div>
-                {p.link && (
-                  <a href={p.link}>
-                    {p.label}
-                    <ArrowUpRight />
-                  </a>
-                )}
-                <More items={p.details} />
-              </article>
-            ))}
+          <div className="bio">
+            <b>Software engineer · Applied AI</b>
+            <p>
+              I build search tools, from a job board for international students
+              to a café finder around USC.
+            </p>
+            <small>MS Computer Science · USC · Dec 2026</small>
           </div>
+        </div>
+        <Showcase items={[projects[0], projects[1], projects[3]]} />
+        <div className="archive">
+          <More
+            label="Image compression & restoration"
+            items={[projects[2].text, ...projects[2].details]}
+          />
           <More
             label="Earlier projects"
             items={earlierProjects.map((p) => p.title + " — " + p.description)}
           />
-        </section>
+        </div>
         <section id="experience">
           <h2>Experience</h2>
           {experiences.map((e, i) => (
@@ -414,11 +354,7 @@ export default function Portfolio() {
                 <div className="tech">{e.tech.join(" · ")}</div>
                 <More
                   items={e.bullets.filter((_, j) =>
-                    [
-                      [0, 3, 4, 5],
-                      [2, 3, 5],
-                      [1, 3],
-                    ][i].includes(j),
+                    [[0, 2, 3, 4], [0, 1, 2, 3], [1]][i].includes(j),
                   )}
                 />
               </div>

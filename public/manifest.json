@@ -4,6 +4,6 @@
   "icons": [{ "src": "mark.svg", "sizes": "any", "type": "image/svg+xml" }],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#2254ed",
+  "theme_color": "#faf8f1",
   "background_color": "#ffffff"
 }
