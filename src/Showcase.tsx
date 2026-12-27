@@ -1,61 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useRef } from "react";
 import {
-  ArrowUpRight,
-  ArrowLeft,
   ArrowRight,
+  ArrowLeft,
   Maximize2,
   X,
   Coffee,
-  MapPin,
-  BriefcaseBusiness,
-  BookOpen,
   Check,
+  ArrowUpRight,
+  ChevronDown,
+  Search,
 } from "lucide-react";
-
-export function Cat() {
-  const eyes = useRef<SVGGElement>(null);
-  useEffect(() => {
-    function follow(ev: PointerEvent) {
-      if (
-        !eyes.current ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      )
-        return;
-      const r = eyes.current.getBoundingClientRect(),
-        dx = ev.clientX - r.left - r.width / 2,
-        dy = ev.clientY - r.top;
-      const d = Math.max(100, Math.hypot(dx, dy));
-      eyes.current.setAttribute(
-        "transform",
-        "translate(" + (3 * dx) / d + " " + (3 * dy) / d + ")",
-      );
-    }
-    window.addEventListener("pointermove", follow);
-    return () => window.removeEventListener("pointermove", follow);
-  }, []);
-  return (
-    <svg className="cat" viewBox="0 0 72 60" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M7 30Q4 1 9 2L26 13Q36 10 46 13L63 2Q68 0 65 31C73 66 0 66 7 30"
-      />
-      <g fill="#fff9de">
-        <ellipse cx="24" cy="31" rx="9" ry="10" />
-        <ellipse cx="48" cy="31" rx="9" ry="10" />
-      </g>
-      <g ref={eyes}>
-        <ellipse cx="24" cy="31" rx="4" ry="6" />
-        <ellipse cx="48" cy="31" rx="4" ry="6" />
-      </g>
-      <path d="M32 40h8l-4 4Z" fill="#ff794b" />
-      <path
-        stroke="currentColor"
-        strokeWidth="2"
-        d="m13 39-13-2m14 6L1 46m58-7 13-2m-14 6 13 3"
-      />
-    </svg>
-  );
-}
 const cafes = [
   {
     name: "Fig Street Coffee",
@@ -165,7 +119,9 @@ function Gallery({ isMap }: { isMap: boolean }) {
     >
       <button
         className="preview"
-        aria-label="Enlarge screenshot"
+        aria-label={
+          isMap ? "Enlarge Tipplers map" : "View BingoCareer screenshots"
+        }
         onClick={() => dialog.current?.showModal()}
       >
         {shot}
@@ -173,7 +129,6 @@ function Gallery({ isMap }: { isMap: boolean }) {
           <Maximize2 />
         </span>
       </button>
-      {controls}
       <dialog
         ref={dialog}
         aria-label="Project screenshots"
@@ -198,138 +153,130 @@ function Gallery({ isMap }: { isMap: boolean }) {
     </div>
   );
 }
-type Project = {
-  name: string;
-  tech: string[];
-  details: string[];
-  link?: string;
-  label?: string;
-};
-const labels = [
-  "Job search platform",
-  "AI search & retrieval",
-  "Interactive map",
+const works = [
+  {
+    name: "BingoCareer",
+    href: "https://bingocareer.com/",
+    action: "Website",
+    summary:
+      "I built a job board and a Chrome extension that show employers’ H-1B filing history. 70+ people use the extension across four job boards.",
+    notes: [
+      "I used openpyxl to turn 555 MB of U.S. Department of Labor filings into 72,000 PostgreSQL records. The React app and extension share a FastAPI backend.",
+      "The classifier sometimes read legal disclaimers as refusals to sponsor. Adding exceptions cut false flags from 694 to 153 across the same 8,607 job listings.",
+      "On 268 labeled postings, the rules matched the 0.95 F1 score of two local models (7B and 14B) and had higher precision.",
+    ],
+  },
+  {
+    name: "CoffeeCompass",
+    href: "https://github.com/ggggzj/Coffee-Compass",
+    action: "GitHub",
+    summary:
+      "Search 100+ cafés near USC in English or Chinese. In load tests, 95% of searches took under 250 ms.",
+    notes: [
+      "I combined pgvector similarity search with SQL filters for requests like “a quiet café with outlets.”",
+      "An HNSW index, cached queries and batched embeddings reduced p95 latency by 30% in k6 tests.",
+      "The agent sometimes repeated the same search seven times. I revised the prompt, limited tool calls and added a test that checks for one search per turn.",
+    ],
+  },
+  {
+    name: "Tipplers",
+    href: "https://ggggzj.github.io/Tipplers-Cocktail-Map/",
+    action: "Open map",
+    summary:
+      "I mapped 30 cocktail bars in Los Angeles. You can filter by price, atmosphere or spirit and save your favorites.",
+    notes: [],
+  },
 ];
-const stories = [
-  "I wanted to know which companies had filed H-1B petitions without opening another tab. I built a Chrome extension and a job board around 72,000 filing records.",
-  "I built a bilingual search tool for 100+ cafés around USC. It combines natural language with filters for things like outlets and noise. Try a few filters in the sample.",
-  "I built a map for finding a cocktail bar in Los Angeles. Filter by price, mood or a favorite spirit, then save a shortlist for the evening.",
-];
-const proof = [
-  "70+ extension users · 4 job boards",
-  "Under 250 ms at p95 · 30% faster",
-  "30 bars · 1 city",
-];
-function Comparison() {
-  const [after, show] = useState(true);
+function Demo() {
+  const modal = useRef<HTMLDialogElement>(null);
   return (
-    <div className="comparison">
-      <div className="line">
-        <button aria-pressed={!after} onClick={() => show(false)}>
-          Original rules
+    <>
+      <button
+        className="query"
+        onClick={() => modal.current?.showModal()}
+        aria-label="Try CoffeeCompass sample filters"
+      >
+        <span>
+          <Search />
+          Quiet café with outlets
+        </span>
+        <span>Try sample filters</span>
+      </button>
+      <dialog
+        className="demo"
+        aria-label="CoffeeCompass sample filters"
+        ref={modal}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) modal.current?.close();
+        }}
+      >
+        <button
+          aria-label="Close demo"
+          className="close"
+          onClick={() => modal.current?.close()}
+        >
+          <X />
         </button>
-        <button aria-pressed={after} onClick={() => show(true)}>
-          With exceptions
-        </button>
-      </div>
-      <div className="track">
-        <div style={{ width: after ? "22.05%" : "100%" }} />
-      </div>
-      <strong aria-live="polite">
-        {after ? "153 false flags · 78% fewer" : "694 false flags"}
-      </strong>
-    </div>
+        <CafeDemo />
+      </dialog>
+    </>
   );
 }
-export default function Showcase({ items }: { items: Project[] }) {
-  const [index, select] = useState(0);
-  const p = items[index],
-    icons = [BriefcaseBusiness, Coffee, MapPin];
-  const study = useRef<HTMLDialogElement>(null);
+export default function Showcase() {
+  const [expanded, setExpanded] = useState<string[]>([]);
   return (
-    <section id="projects" aria-label="Selected projects">
-      <div className="tabs">
-        {items.map((item, i) => {
-          const Icon = icons[i];
-          return (
-            <button
-              key={item.name}
-              aria-pressed={i === index}
-              onClick={() => select(i)}
-            >
-              <Icon />
-              {item.name}
-            </button>
-          );
-        })}
-      </div>
-      <div key={index} className={"sheet theme" + index}>
-        <div className="info">
-          <small>
-            0{index + 1} / {labels[index]}
-          </small>
-          <h2>{p.name}</h2>
-          <p>{stories[index]}</p>
-          <b>{proof[index]}</b>
-          <div className="links">
-            <a
-              className="primary"
-              href={index === 0 ? "https://bingocareer.com/" : p.link}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {["Visit site", "Source code", "Open map"][index]}{" "}
-              <ArrowUpRight />
-            </a>
-            <button onClick={() => study.current?.showModal()}>
-              <BookOpen />
-              Case study
-            </button>
-          </div>
-        </div>
-        {index === 1 ? <CafeDemo /> : <Gallery isMap={index === 2} />}
-        <dialog
-          className="study"
-          ref={study}
-          aria-label={p.name + " case study"}
-          onClick={(e) => {
-            if (e.currentTarget === e.target) study.current?.close();
-          }}
-        >
-          <div>
-            <button
-              className="close"
-              aria-label="Close case study"
-              onClick={() => study.current?.close()}
-            >
-              <X />
-            </button>
-            <small>Engineering notes</small>
-            <h2>{p.name}</h2>
-            <b>{p.tech.join(" · ")}</b>
-            <p>
-              {index === 0
-                ? "I tested the same 8,607 listings twice. The first version mistook common legal disclaimers for restrictions on visa sponsorship. I added exceptions for those phrases and ran the test again."
-                : stories[index]}
-            </p>
-            {index === 0 && <Comparison />}
-            <ul>
-              {p.details.map((s) => (
-                <li key={s}>{s}</li>
+    <section id="projects">
+      <h2>Projects</h2>
+      {works.map((w, i) => (
+        <article key={w.name} id={w.name.toLowerCase()}>
+          <div className="copy">
+            <h3>
+              <a href={w.href}>
+                {w.name}
+                <ArrowUpRight />
+              </a>
+            </h3>
+            <p>{w.summary}</p>
+            <div className="links">
+              <a href={w.href}>{w.action}</a>
+              {i === 0 && (
+                <a href="https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe">
+                  Chrome extension
+                </a>
+              )}
+              {i === 2 && (
+                <a href="https://github.com/ggggzj/Tipplers-Cocktail-Map">
+                  GitHub
+                </a>
+              )}
+              {w.notes.length > 0 && (
+                <button
+                  className="notes"
+                  aria-expanded={expanded.includes(w.name)}
+                  aria-controls={w.name + "-notes"}
+                  onClick={() =>
+                    setExpanded((prev) =>
+                      prev.includes(w.name)
+                        ? prev.filter((n) => n !== w.name)
+                        : [...prev, w.name],
+                    )
+                  }
+                >
+                  How I built it <ChevronDown />
+                </button>
+              )}
+            </div>
+            <ul hidden={!expanded.includes(w.name)} id={w.name + "-notes"}>
+              {w.notes.map((n) => (
+                <li key={n}>{n}</li>
               ))}
             </ul>
-            <a
-              className="primary"
-              href={p.link}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {p.label}
-              <ArrowUpRight />
-            </a>
           </div>
-        </dialog>
-      </div>
+          <div className="media">
+            {i === 1 ? <Demo /> : <Gallery isMap={i === 2} />}
+          </div>
+        </article>
+      ))}
     </section>
   );
 }
