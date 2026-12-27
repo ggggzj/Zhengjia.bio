@@ -1,1 +1,9 @@
-{"short_name":"Zhengjia Guo","name":"Zhengjia Guo | Software Engineer","icons":[{"src":"mark.svg","sizes":"any","type":"image/svg+xml"}],"start_url":".","display":"standalone","theme_color":"#2254ed","background_color":"#ffffff"}
+{
+  "short_name": "Zhengjia Guo",
+  "name": "Zhengjia Guo | Software Engineer",
+  "icons": [{ "src": "mark.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#faf8f1",
+  "background_color": "#ffffff"
+}

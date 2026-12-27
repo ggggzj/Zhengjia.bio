@@ -1,14 +1,12 @@
 {
   "files": {
-    "main.css": "/Zhengjia.bio/static/css/main.f695ce45.css",
-    "main.js": "/Zhengjia.bio/static/js/main.5ce899fc.js",
-    "static/js/453.1791505a.chunk.js": "/Zhengjia.bio/static/js/453.1791505a.chunk.js",
-    "index.html": "/Zhengjia.bio/index.html",
-    "main.5ce899fc.js.map": "/Zhengjia.bio/static/js/main.5ce899fc.js.map",
-    "453.1791505a.chunk.js.map": "/Zhengjia.bio/static/js/453.1791505a.chunk.js.map"
+    "main.css": "/Zhengjia.bio/static/css/main.780d5a97.css",
+    "main.js": "/Zhengjia.bio/static/js/main.95372dce.js",
+    "static/js/206.82fd0125.chunk.js": "/Zhengjia.bio/static/js/206.82fd0125.chunk.js",
+    "index.html": "/Zhengjia.bio/index.html"
   },
   "entrypoints": [
-    "static/css/main.f695ce45.css",
-    "static/js/main.5ce899fc.js"
+    "static/css/main.780d5a97.css",
+    "static/js/main.95372dce.js"
   ]
 }
