@@ -84,17 +84,102 @@ function DirectoryRow({
   id,
   name,
   description,
+  highlight,
 }: {
   id: Page;
   name: string;
   description: string;
+  highlight: string;
 }) {
   return (
-    <a className="row" href={"#" + id} aria-label={name}>
+    <a
+      className="row"
+      href={"#" + id}
+      aria-label={name}
+      aria-describedby={id + "-info " + id + "-result"}
+    >
       <strong>{name}/</strong>
-      <span>{description}</span>
+      <span id={id + "-info"}>{description}</span>
+      <span id={id + "-result"} className="result">
+        {highlight}
+      </span>
       <ChevronRight aria-hidden="true" />
     </a>
+  );
+}
+
+function Directory({
+  section,
+  featured = false,
+}: {
+  section: "experience" | "projects";
+  featured?: boolean;
+}) {
+  const jobs = section === "experience";
+  const entries = Object.entries(jobs ? internships : projects);
+  const visible = featured ? entries.slice(0, jobs ? 2 : 3) : entries;
+  return (
+    <nav aria-label={jobs ? "Experience" : "Projects"}>
+      {featured && (
+        <div className="heading">
+          <div className="prompt">
+            <Prefix />
+            {promptFor(section)}
+          </div>
+          <a
+            className="back"
+            href={"#" + section}
+            aria-label={"View all " + section}
+          >
+            View all ({entries.length}) →
+          </a>
+        </div>
+      )}
+      {visible.map(([id, item]) => (
+        <DirectoryRow
+          key={id}
+          id={id as Project | Internship}
+          name={item.name}
+          description={"role" in item ? item.role : item.tagline}
+          highlight={item.highlight}
+        />
+      ))}
+    </nav>
+  );
+}
+
+function SponsorshipEvaluation() {
+  return (
+    <section className="decision" aria-labelledby="decision-title">
+      <h2 id="decision-title">Why I chose rules over an LLM</h2>
+      <p>
+        A false warning could make someone skip a job they qualify for. I chose
+        the rules because they raised fewer false alarms, even though they
+        missed more restrictions.
+      </p>
+      <table className="benchmark">
+        <caption>268 hand-labeled development examples</caption>
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">False warnings</th>
+            <th scope="col">Missed restrictions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Rules</th>
+            <td>2</td>
+            <td>11</td>
+          </tr>
+          <tr>
+            <th scope="row">Qwen 2.5 7B</th>
+            <td>16</td>
+            <td>1</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -119,14 +204,24 @@ function ProjectView({ id }: { id: Project }) {
       <h2>{project.name}</h2>
       <p>{project.summary}</p>
       <p className="meta">{project.stack}</p>
-      {id === "compression" ? (
-        <table className="benchmark">
-          <caption>100 images compared at equal file sizes</caption>
+      <div className="links">
+        {Object.entries(project.links).map(([label, url]) => (
+          <External key={label} href={url}>
+            {label}
+          </External>
+        ))}
+        {id !== "tipplers" && id !== "trojanwalk" && <Demo id={id} />}
+        {id !== "coffeecompass" && id !== "compression" && <Gallery id={id} />}
+      </div>
+      {id === "bingocareer" && <SponsorshipEvaluation />}
+      {id === "compression" && (
+        <table className="benchmark compression">
+          <caption>100 images · ~20 KB per compressed file</caption>
           <thead>
             <tr>
               <th>Metric</th>
               <th>JPEG</th>
-              <th>My pipeline</th>
+              <th>Our pipeline</th>
             </tr>
           </thead>
           <tbody>
@@ -142,15 +237,6 @@ function ProjectView({ id }: { id: Project }) {
             </tr>
           </tbody>
         </table>
-      ) : (
-        <div className="links">
-          {Object.entries(project.links).map(([label, url]) => (
-            <External key={label} href={url}>
-              {label}
-            </External>
-          ))}
-          {id === "coffeecompass" ? <Demo /> : <Gallery id={id} />}
-        </div>
       )}
       <Notes title="How I built it" items={project.notes} />
     </>
@@ -193,32 +279,16 @@ function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
   if (isProject(page)) return <ProjectView id={page} />;
   if (isInternship(page)) return <InternshipView id={page} />;
   switch (page) {
+    case "home":
+      return (
+        <>
+          <Directory section="experience" featured />
+          <Directory section="projects" featured />
+        </>
+      );
     case "projects":
-      return (
-        <nav aria-label="Projects">
-          {Object.entries(projects).map(([id, p]) => (
-            <DirectoryRow
-              key={id}
-              id={id as Project}
-              name={p.name}
-              description={p.tagline}
-            />
-          ))}
-        </nav>
-      );
     case "experience":
-      return (
-        <nav aria-label="Experience">
-          {Object.entries(internships).map(([id, j]) => (
-            <DirectoryRow
-              key={id}
-              id={id as Internship}
-              name={j.name}
-              description={j.role}
-            />
-          ))}
-        </nav>
-      );
+      return <Directory section={page} />;
     case "about":
     case "skills":
       return (
@@ -226,8 +296,9 @@ function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
           {page === "about" && (
             <div className="intro">
               <p>
-                I build React apps and Python APIs. Over 120 people have used my{" "}
-                <a href="#bingocareer">BingoCareer</a> Chrome extension to check
+                I build search tools with React, Python and PostgreSQL. I built{" "}
+                <a href="#bingocareer">BingoCareer</a> from the data pipeline to
+                the Chrome extension. Over 120 people have used it to check
                 employers’ H-1B filing histories across four job boards.
               </p>
               <p>
@@ -339,6 +410,7 @@ function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
           </p>
           <div className="links commands">
             {[
+              "home",
               "projects",
               "experience",
               "about",
@@ -476,7 +548,11 @@ function preferredDark() {
 export default function Portfolio() {
   const [page, setPage] = useState(pageFromHash);
   const [dark, setDark] = useState(preferredDark);
-  const parent = isInternship(page) ? "experience" : "projects";
+  const parent = isInternship(page)
+    ? "experience"
+    : isProject(page)
+      ? "projects"
+      : "home";
   function run(cmd: Command) {
     if (cmd === "theme" || cmd === "dark" || cmd === "light") {
       const next = cmd === "theme" ? !dark : cmd === "dark";
@@ -496,7 +572,7 @@ export default function Portfolio() {
         !e.isComposing &&
         !document.querySelector("dialog[open]")
       )
-        window.location.hash = "projects";
+        window.location.hash = "home";
     };
     window.addEventListener("hashchange", onHash);
     window.addEventListener("keydown", escape);
@@ -506,9 +582,13 @@ export default function Portfolio() {
     };
   }, []);
   useEffect(() => {
-    const title = isProject(page) ? projects[page].name : page;
+    const title = isProject(page)
+      ? projects[page].name
+      : isInternship(page)
+        ? internships[page].name
+        : page;
     document.title =
-      (page === "projects" ? "" : title + " · ") +
+      (page === "home" ? "" : title + " · ") +
       `${profile.name} — Software Engineer`;
   }, [page]);
   return (
@@ -520,11 +600,7 @@ export default function Portfolio() {
             <b />
             <b />
           </div>
-          <a
-            href="#projects"
-            className="title"
-            aria-label={`${profile.name} home`}
-          >
+          <a href="#home" className="title" aria-label={`${profile.name} home`}>
             <svg width="17" height="15" viewBox="0 0 20 16" aria-hidden="true">
               <defs>
                 <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1">
@@ -555,7 +631,7 @@ export default function Portfolio() {
             {dark ? <Sun /> : <Moon />}
           </button>
         </header>
-        <div className="body">
+        <div className={page === "home" ? "body home" : "body"}>
           {page !== "clear" && (
             <>
               <div className="prompt">
@@ -565,10 +641,17 @@ export default function Portfolio() {
               <div className="hero">
                 <h1>{profile.name}</h1>
                 <p className="role">
-                  Software Engineer · <span>Full-Stack &amp; Applied AI</span>
+                  Software Engineer<span>Full-Stack &amp; Applied AI</span>
                 </p>
-                <p className="bio">USC MSCS · Los Angeles, CA</p>
-                {page === "projects" && (
+                <p className="bio">
+                  USC MSCS ’26 · Los Angeles, CA
+                  {page === "home" && (
+                    <span className="availability">
+                      Seeking 2027 full-time roles
+                    </span>
+                  )}
+                </p>
+                {page === "home" && (
                   <a className="core-stack" href="#about">
                     <span>
                       Python · TypeScript · React
@@ -579,9 +662,9 @@ export default function Portfolio() {
                 )}
                 <a
                   className="window"
-                  href={page === "about" ? "#projects" : "#about"}
+                  href={page === "about" ? "#home" : "#about"}
                   aria-label={
-                    page === "about" ? "Return to projects" : "Open my story"
+                    page === "about" ? "Return home" : "Open my story"
                   }
                   aria-current={page === "about" ? "page" : undefined}
                 >
@@ -595,26 +678,22 @@ export default function Portfolio() {
             aria-live="polite"
             aria-label="Command output"
           >
-            {page !== "clear" && (
-              <>
-                <div className="heading">
-                  <div className="prompt">
-                    <Prefix />
-                    {promptFor(page)}
-                  </div>
-                  {page !== "projects" && (
-                    <a
-                      className="back"
-                      href={"#" + parent}
-                      aria-label={"Back to " + parent}
-                    >
-                      ← <span>{parent}</span>
-                    </a>
-                  )}
+            {page !== "clear" && page !== "home" && (
+              <div className="heading">
+                <div className="prompt">
+                  <Prefix />
+                  {promptFor(page)}
                 </div>
-                <Content key={page} page={page} run={run} />
-              </>
+                <a
+                  className="back"
+                  href={"#" + parent}
+                  aria-label={"Back to " + parent}
+                >
+                  ← <span>{parent}</span>
+                </a>
+              </div>
             )}
+            <Content key={page} page={page} run={run} />
           </section>
           <CommandLine run={run} empty={page === "clear"} />
         </div>

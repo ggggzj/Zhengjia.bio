@@ -17,9 +17,43 @@ export const skills = {
 };
 
 export const projects = {
+  bingocareer: {
+    name: "BingoCareer",
+    tagline: "H-1B search extension",
+    highlight: "120+ users",
+    summary:
+      "I built a Chrome extension that shows an employer’s H-1B filing history alongside the exact wording of a job post. Over 120 people have used it across four job boards.",
+    stack: "React · FastAPI · PostgreSQL · Chrome MV3",
+    links: {
+      Website: "https://bingocareer.com/",
+      "Chrome extension":
+        "https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe",
+    },
+    notes: [
+      "I turned 555 MB of Department of Labor filings into 72,000 searchable records. The Chrome extension and a React feed covering 43 job boards share the same FastAPI backend.",
+      "The classifier sometimes read legal disclaimers as sponsorship restrictions. I added exceptions for those phrases. In checks covering 8,607 postings, the number of flags fell from 694 to 153.",
+      "I moved a shared job search into a background worker. In spot checks, the new-grad endpoint went from 14.15 seconds to 308 ms with a prepared snapshot.",
+    ],
+  },
+  coffeecompass: {
+    name: "CoffeeCompass",
+    tagline: "Bilingual café search",
+    highlight: "p95 < 250 ms",
+    summary:
+      "“附近有安静、有插座的咖啡馆吗？” I built a search tool that understands that question in Chinese or English. It searches 100+ cafés. In load tests, 95% of searches took under 250 ms.",
+    stack: "FastAPI · PostgreSQL · pgvector · Next.js",
+    links: { GitHub: "https://github.com/ggggzj/Coffee-Compass" },
+    notes: [
+      "I combined semantic search with SQL filters. The map only shows cafés the search service actually returned.",
+      "On a 52-café build, I tested 24 queries with 72 filter values. My extraction method made 3 errors, compared with 39 for the original prompt.",
+      "In k6 load tests, I cut p95 search latency by 30% using an HNSW index, a cache for parsed queries and batched embeddings.",
+      "The assistant sometimes searched seven times for the same request. I limited it to one search per turn and added a regression test.",
+    ],
+  },
   trojanwalk: {
     name: "USC Sandbox",
-    tagline: "A walkable 3D campus",
+    tagline: "Interactive 3D campus",
+    highlight: "Three.js · WebGL",
     summary:
       "I built this unofficial 3D version of USC so I could retrace my walk to class after graduation. Follow the marching band down Trousdale on game day, or try to find a seat in Leavey Library during finals.",
     stack: "JavaScript · Three.js · WebGL · OpenStreetMap",
@@ -34,43 +68,12 @@ export const projects = {
       "The renderer adds detail as you approach a building. If the frame rate drops, it lowers the resolution and reduces the size of the crowds.",
     ],
   },
-  bingocareer: {
-    name: "BingoCareer",
-    tagline: "Visa sponsorship search",
-    summary:
-      "Does this job offer visa sponsorship? I built a Chrome extension for 120+ people across four job boards. It pairs an employer’s H-1B filing history with the actual wording of the job post.",
-    stack: "React · FastAPI · PostgreSQL · Chrome MV3",
-    links: {
-      Website: "https://bingocareer.com/",
-      "Chrome extension":
-        "https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe",
-    },
-    notes: [
-      "I turned 555 MB of Department of Labor filings into 72,000 searchable records. The Chrome extension and a React feed covering 43 job boards share the same FastAPI backend.",
-      "On 268 labeled development examples, my rules produced 2 false warnings and missed 11 restrictions. Qwen 2.5 7B produced 16 false warnings and missed 1. I kept the rules because a false warning could cause someone to skip a job.",
-      "On employer sites, legal footers triggered warnings across many listings. In checks covering 8,607 postings, the flag count fell from 694 to 153 after I added exceptions for those phrases.",
-      "I moved a shared job search into a background worker. In spot checks, the new-grad endpoint went from 14.15 seconds to 308 ms with a prepared snapshot.",
-    ],
-  },
-  coffeecompass: {
-    name: "CoffeeCompass",
-    tagline: "Bilingual café search near USC",
-    summary:
-      "“附近有安静、有插座的咖啡馆吗？” I built a search tool that understands that question in Chinese or English. It searches 100+ cafés. In load tests, 95% of searches took under 250 ms.",
-    stack: "FastAPI · PostgreSQL · pgvector · Next.js",
-    links: { GitHub: "https://github.com/ggggzj/Coffee-Compass" },
-    notes: [
-      "I combined semantic search with SQL filters. The map only shows cafés the search service actually returned.",
-      "On a 52-café build, I tested 24 queries with 72 filter values. My extraction method made 3 errors, compared with 39 for the original prompt.",
-      "In k6 load tests, I cut p95 search latency by 30% using an HNSW index, a cache for parsed queries and batched embeddings.",
-      "The assistant sometimes searched seven times for the same request. I limited it to one search per turn and added a regression test.",
-    ],
-  },
   compression: {
-    name: "Compression",
-    tagline: "Semantic image compression",
+    name: "Image Compression",
+    tagline: "Semantic compression",
+    highlight: "SSIM 0.51 → 0.63",
     summary:
-      "Which details should survive when an image has to fit in a tiny file? I scored regions by importance, allocated more bits to the important ones and used a diffusion model to restore detail.",
+      "How much detail can we keep in 20 KB? For our USC team project, I scored regions by importance so we could spend more bits on details like tree branches. We then used a diffusion model to restore the image.",
     stack: "SegFormer · InstructBLIP · GPT-4o · SUPIR",
     links: {},
     notes: [
@@ -81,6 +84,7 @@ export const projects = {
   tipplers: {
     name: "Tipplers",
     tagline: "LA cocktail bar map",
+    highlight: "30 venues",
     summary:
       "Where can we get a drink and still hear each other? I mapped 30 cocktail bars in Los Angeles. You can filter by atmosphere, price or spirit, then save a shortlist for the evening.",
     stack: "React · TypeScript · Leaflet",
@@ -96,6 +100,7 @@ export const internships = {
   solaview: {
     name: "SolaView",
     role: "Software Engineer Intern",
+    highlight: "50% fewer repeat map calls",
     date: "Aug 2026 – Present",
     location: "Toronto · Remote",
     url: "https://www.solaview.ca/",
@@ -110,6 +115,7 @@ export const internships = {
   genseeai: {
     name: "GenseeAI",
     role: "AI Engineer Intern",
+    highlight: "30,000 posts analyzed",
     date: "May – Aug 2026",
     location: "Los Angeles",
     url: "https://www.gensee.ai/",
@@ -125,6 +131,7 @@ export const internships = {
     name: "Holiday Sunshine",
     company: "Holiday Sunshine Global Travel Service",
     role: "Software Engineering Intern",
+    highlight: "4 hours saved per week",
     date: "Aug – Sep 2022",
     location: "Beijing",
     summary:

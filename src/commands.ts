@@ -6,6 +6,7 @@ import {
 } from "./content";
 
 export const sections = {
+  home: "whoami",
   projects: "ls projects/",
   experience: "ls experience/",
   about: "cat about.md",
@@ -33,20 +34,19 @@ export const isInternship = (key: string): key is Internship =>
 
 const aliases: Record<string, Command> = {
   "?": "help",
-  ls: "projects",
-  "ls -la": "projects",
-  "ls -l": "projects",
-  home: "projects",
-  whoami: "projects",
-  cd: "projects",
-  "~": "projects",
-  top: "projects",
+  ls: "home",
+  "ls -la": "home",
+  "ls -l": "home",
+  whoami: "home",
+  cd: "home",
+  "~": "home",
+  top: "home",
   work: "projects",
-  portfolio: "projects",
+  portfolio: "home",
   "..": "back",
   back: "back",
-  exit: "projects",
-  reset: "projects",
+  exit: "home",
+  reset: "home",
   jobs: "experience",
   internships: "experience",
   usc: "trojanwalk",
@@ -69,6 +69,8 @@ const aliases: Record<string, Command> = {
   cv: "resume",
   resumes: "resume",
   image: "compression",
+  "image compression": "compression",
+  "image-compression": "compression",
   cls: "clear",
   theme: "theme",
   light: "light",
@@ -87,7 +89,7 @@ export function parseCommand(raw: string): Command | null {
     .replace(/\/readme\.md$/, "")
     .replace(/^(projects|experience)\//, "")
     .replace(/\.(md|txt|pdf)$/, "");
-  if (!key) return raw.trim() ? "projects" : "help";
+  if (!key) return raw.trim() ? "home" : "help";
   if (owns(aliases, key)) return aliases[key];
   if (isProject(key) || isInternship(key) || owns(sections, key)) return key;
   return null;
@@ -96,7 +98,7 @@ export function parseCommand(raw: string): Command | null {
 export function pageFromHash(): Page {
   const key = window.location.hash.slice(1).toLowerCase();
   if (isProject(key) || isInternship(key) || owns(sections, key)) return key;
-  return "projects";
+  return "home";
 }
 export function promptFor(page: Page) {
   if (isProject(page))

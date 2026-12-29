@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { parseCommand, promptFor, sections } from "./commands";
 import { projects, internships } from "./content";
 import App from "./App";
@@ -15,34 +15,101 @@ function command(text: string) {
   return input;
 }
 
-test("the first screen links to the projects and the local résumé", async () => {
+test("the first screen highlights recent roles, featured projects and the résumé", async () => {
   render(<App />);
   expect(document.title).toBe("Christine Guo — Software Engineer");
   expect(
     screen.getByRole("link", { name: "Christine Guo home" }),
   ).toHaveTextContent("christine — zsh");
-  for (const name of [
-    "BingoCareer",
-    "CoffeeCompass",
-    "Compression",
-    "Tipplers",
-  ]) {
+  expect(screen.getByText(/USC MSCS ’26/)).toBeVisible();
+  expect(screen.getByText(/Seeking 2027 full-time roles/)).toBeVisible();
+  for (const name of ["SolaView", "GenseeAI", "BingoCareer", "CoffeeCompass"]) {
     expect(screen.getByRole("link", { name })).toHaveAttribute(
       "href",
       "#" + name.toLowerCase(),
     );
   }
+  expect(screen.getByText(/50% fewer repeat map calls/)).toBeVisible();
+  expect(screen.getByText(/30,000 posts analyzed/)).toBeVisible();
+  expect(screen.getByText("120+ users")).toBeVisible();
+  expect(screen.getByText("p95 < 250 ms")).toBeVisible();
+  expect(
+    screen.queryByRole("link", { name: "Tipplers" }),
+  ).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /résumé/i })).toHaveAttribute(
     "href",
     "#resume",
   );
   fireEvent.click(screen.getByRole("link", { name: "BingoCareer" }));
+  const table = await screen.findByRole("table", { name: /268 hand-labeled/ });
+  expect(within(table).getByRole("row", { name: "Rules 2 11" })).toBeVisible();
+  expect(
+    within(table).getByRole("row", { name: "Qwen 2.5 7B 16 1" }),
+  ).toBeVisible();
   fireEvent.click(await screen.findByText("How I built it"));
   expect(screen.getByText(/694 to 153/)).toBeVisible();
   expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute(
     "href",
     "https://bingocareer.com/",
   );
+});
+
+test("the complete directories and home are reachable by link and by command", async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("link", { name: "View all projects" }));
+  expect(await screen.findByRole("link", { name: "Tipplers" })).toHaveAttribute(
+    "href",
+    "#tipplers",
+  );
+  expect(
+    screen.getByRole("link", { name: "Image Compression" }),
+  ).toHaveAttribute("href", "#compression");
+  fireEvent.click(screen.getByRole("link", { name: "Back to home" }));
+  fireEvent.click(
+    await screen.findByRole("link", { name: "View all experience" }),
+  );
+  expect(
+    await screen.findByRole("link", { name: "Holiday Sunshine" }),
+  ).toBeVisible();
+  command("ls projects/");
+  expect(await screen.findByRole("link", { name: "Tipplers" })).toBeVisible();
+  command("whoami");
+  expect(
+    await screen.findByRole("link", { name: "View all projects" }),
+  ).toBeVisible();
+});
+
+test("project demos reveal evidence, bilingual filtering and image comparisons", async () => {
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  try {
+    render(<App />);
+    command("bingo");
+    fireEvent.click(await screen.findByText("Try sample posts"));
+    expect(screen.getByText(/Review both statements/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Legal notice"));
+    expect(
+      screen.getByText("Visa sponsorship unspecified"),
+    ).toBeInTheDocument();
+    command("coffee");
+    fireEvent.click(await screen.findByText("Try bilingual search"));
+    const search = screen.getByLabelText("Search cafés in English or Chinese");
+    expect(screen.getByText("2 matches")).toBeInTheDocument();
+    for (const value of ["户外，有无线网络", "outdoor with wifi"]) {
+      fireEvent.change(search, { target: { value } });
+      expect(screen.getByText("1 match")).toBeInTheDocument();
+      expect(screen.getByText("West Patio")).toBeInTheDocument();
+    }
+    command("image compression");
+    fireEvent.click(await screen.findByText("Compare images"));
+    const range = screen.getByLabelText("Compare JPEG and restored image");
+    fireEvent.change(range, { target: { value: "23" } });
+    expect(range).toHaveAttribute("aria-valuetext", "23% JPEG, 77% restored");
+  } finally {
+    HTMLDialogElement.prototype.showModal = show;
+  }
 });
 
 test("the contact link and copy button use the same email address", async () => {
@@ -115,7 +182,7 @@ test("direct URLs, navigation and command history share the same view", async ()
   window.history.replaceState({}, "", "/#coffeecompass");
   render(<App />);
   expect(
-    screen.getByRole("button", { name: "Try CoffeeCompass sample filters" }),
+    screen.getByRole("button", { name: "Try bilingual search" }),
   ).toBeVisible();
   const input = command("ls experience/");
   fireEvent.click(await screen.findByRole("link", { name: "GenseeAI" }));
