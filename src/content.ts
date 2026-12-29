@@ -3,10 +3,17 @@ export const profile = {
   username: "christine",
   aiResume: process.env.PUBLIC_URL + "/Zhengjia-Guo.pdf",
   sdeResume: process.env.PUBLIC_URL + "/Zhengjia-Guo-SDE.pdf",
-  email: "zguo7940@usc.edu",
+  email: "christineguo610@gmail.com",
   github: "https://github.com/ggggzj",
   linkedin: "https://www.linkedin.com/in/zhengjiaguo/",
   scholar: "https://scholar.google.com/citations?user=7hLJq8UAAAAJ",
+};
+
+export const skills = {
+  Backend: ["Python", "Java", "FastAPI", "SQL", "PostgreSQL"],
+  "Web & mobile": ["TypeScript", "React", "Flutter"],
+  "AI & search": ["RAG", "pgvector", "LLM evaluation"],
+  Cloud: ["AWS", "Docker", "Kubernetes"],
 };
 
 export const projects = {

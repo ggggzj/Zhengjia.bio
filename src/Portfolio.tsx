@@ -12,6 +12,7 @@ import {
   projects,
   internships,
   profile,
+  skills,
   type Project,
   type Internship,
 } from "./content";
@@ -175,6 +176,19 @@ function InternshipView({ id }: { id: Internship }) {
   );
 }
 
+function Skills() {
+  return (
+    <dl className="skills" aria-label="Technical skills">
+      {Object.entries(skills).map(([area, tools]) => (
+        <div key={area}>
+          <dt>{area}</dt>
+          <dd>{tools.join(" · ")}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
   if (isProject(page)) return <ProjectView id={page} />;
   if (isInternship(page)) return <InternshipView id={page} />;
@@ -206,16 +220,31 @@ function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
         </nav>
       );
     case "about":
+    case "skills":
       return (
         <>
-          <h2>It started with a window.</h2>
-          <p>
-            In Beijing, I programmed an Arduino to open a window. Later, I used
-            augmented reality to reveal the pipes behind a wall. At USC, I
-            started building search tools for everyday questions, from where to
-            study to which jobs to apply for.
-          </p>
+          {page === "about" && (
+            <div className="intro">
+              <p>
+                I build React apps and Python APIs. Over 120 people have used my{" "}
+                <a href="#bingocareer">BingoCareer</a> Chrome extension to check
+                employers’ H-1B filing histories across four job boards.
+              </p>
+              <p>
+                At <a href="#genseeai">GenseeAI</a>, I built an LLM pipeline to
+                spot AI launches among 30,000 Hacker News posts. At{" "}
+                <a href="#solaview">SolaView</a>, I changed how the Flutter app
+                loads maps at startup and cut redundant requests by 50%.
+              </p>
+              <div className="prompt">
+                <Prefix />
+                {promptFor("skills")}
+              </div>
+            </div>
+          )}
+          <Skills />
           <div className="links">
+            {page === "skills" && <a href="#about">about me</a>}
             <a href="#education">education</a>
             <a href="#research">research</a>
             <a href="#now">now</a>
@@ -313,6 +342,7 @@ function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
               "projects",
               "experience",
               "about",
+              "skills",
               "education",
               "research",
               "now",
@@ -535,9 +565,18 @@ export default function Portfolio() {
               <div className="hero">
                 <h1>{profile.name}</h1>
                 <p className="role">
-                  Software Engineer · <span>Search &amp; Applied AI</span>
+                  Software Engineer · <span>Full-Stack &amp; Applied AI</span>
                 </p>
                 <p className="bio">USC MSCS · Los Angeles, CA</p>
+                {page === "projects" && (
+                  <a className="core-stack" href="#about">
+                    <span>
+                      Python · TypeScript · React
+                      <span className="stack-tools">FastAPI · PostgreSQL</span>
+                    </span>
+                    <ChevronRight aria-hidden="true" />
+                  </a>
+                )}
                 <a
                   className="window"
                   href={page === "about" ? "#projects" : "#about"}

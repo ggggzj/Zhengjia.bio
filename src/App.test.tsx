@@ -45,6 +45,47 @@ test("the first screen links to the projects and the local résumé", async () =
   );
 });
 
+test("the contact link and copy button use the same email address", async () => {
+  const email = "christineguo610@gmail.com";
+  const writeText = jest.fn().mockResolvedValue(undefined);
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  try {
+    render(<App />);
+    command("email");
+    expect(await screen.findByRole("link", { name: email })).toHaveAttribute(
+      "href",
+      "mailto:" + email,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy email" }));
+    expect(await screen.findByText("Copied")).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith(email);
+  } finally {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  }
+});
+
+test("the home stack links to skills and examples of work", async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("link", { name: /Python · TypeScript/ }));
+  expect(await screen.findByText("ls skills/")).toBeVisible();
+  expect(screen.getByText(/pgvector · LLM evaluation/)).toBeVisible();
+  expect(screen.getByText(/AWS · Docker · Kubernetes/)).toBeVisible();
+  for (const name of ["BingoCareer", "SolaView", "GenseeAI"]) {
+    expect(screen.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      "#" + name.toLowerCase(),
+    );
+  }
+  command("stack");
+  expect(await screen.findByRole("link", { name: "about me" })).toBeVisible();
+  expect(screen.getByText(/TypeScript · React · Flutter/)).toBeVisible();
+});
+
 test("USC Sandbox opens its own campus preview and links to the live activities", async () => {
   render(<App />);
   const sandbox = screen.getByRole("link", { name: "USC Sandbox" });

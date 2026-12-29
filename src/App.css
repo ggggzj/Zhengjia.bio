@@ -235,6 +235,51 @@ h1 {
   color: var(--dim);
   margin-top: 3px;
 }
+.core-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-size: 0.9em;
+  color: var(--accent);
+  letter-spacing: -0.025em;
+}
+.core-stack svg {
+  width: 15px;
+  height: 15px;
+}
+.stack-tools::before {
+  content: " · ";
+}
+.intro a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.core-stack:hover,
+.intro a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.intro .prompt {
+  margin: 18px 0 7px;
+}
+.skills {
+  margin: 0;
+  font-size: 0.91em;
+  letter-spacing: -0.02em;
+}
+.skills div {
+  display: grid;
+  grid-template-columns: 14ch 1fr;
+  padding: 2px 0;
+}
+.skills dt {
+  font-weight: 600;
+  color: var(--accent);
+}
+.skills dd {
+  margin: 0;
+}
 .window {
   position: absolute;
   top: 5px;
@@ -636,6 +681,10 @@ dialog button:hover {
   .role {
     max-width: 28ch;
   }
+  .skills div {
+    grid-template-columns: 1fr;
+    padding: 4px 0;
+  }
   .window {
     top: -21px;
     right: -5px;
@@ -684,6 +733,14 @@ dialog button:hover {
   }
   .links {
     gap: 0 16px;
+  }
+}
+@media (max-width: 420px) {
+  .stack-tools {
+    display: block;
+  }
+  .stack-tools::before {
+    content: none;
   }
 }
 @media (max-width: 365px) {
