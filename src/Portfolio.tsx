@@ -1,159 +1,607 @@
-import { useState } from "react";
-import { ArrowUpRight, ChevronDown, Copy, Check } from "lucide-react";
-import Showcase from "./Showcase";
-const jobs = [
-  {
-    company: "SolaView",
-    role: "Software Engineer Intern",
-    date: "Aug 2026 – Present",
-    summary:
-      "I cut redundant map requests by 50% by waiting for the app’s settings before loading map tiles in Flutter.",
-    notes: [
-      "I traced watermarked map tiles to a missing API key, even though the server returned HTTP 200. I fixed the URL and added a regression test.",
-      "During code review I caught two access-control issues before a web release, including 11 write actions available to signed-out users.",
-      "I built a reusable authentication and loading widget for the Create button on iOS and Android.",
-    ],
-  },
-  {
-    company: "GenseeAI",
-    role: "AI Engineer Intern",
-    date: "May – Aug 2026",
-    summary:
-      "My Python pipelines tracked 30,000 Hacker News posts and 1.16 million ranking snapshots over 33 nights. They flagged AI announcements and traced GitHub traffic to referring posts.",
-    notes: [
-      "I fixed a permissions error that prevented the nightly job from logging failures. Collection then ran for 29 consecutive nights.",
-      "I calibrated a model on 367 examples, using Hacker News scores as proxy labels.",
-      "I replayed three prompts to compare GLM with Claude. GLM reported increases even when baseline data was missing, so I kept Claude in production.",
-    ],
-  },
-  {
-    company: "Holiday Sunshine Global Travel Service",
-    role: "Software Engineering Intern",
-    date: "Aug – Sep 2022",
-    summary:
-      "I automated daily log cleanup in Python, cutting manual processing time by about 60%. Weekly reports saved the team about four hours a week.",
-    notes: [
-      "I fixed a parsing bug and added shared data-loading and error-handling utilities, reducing processing errors by 15%.",
-    ],
-  },
-];
-const email = "zguo7940@usc.edu";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Copy,
+  CornerDownLeft,
+  Moon,
+  Sun,
+} from "lucide-react";
+import {
+  projects,
+  internships,
+  profile,
+  type Project,
+  type Internship,
+} from "./content";
+import {
+  isProject,
+  isInternship,
+  pageFromHash,
+  parseCommand,
+  promptFor,
+  type Page,
+  type Command,
+} from "./commands";
+import { Demo, Gallery } from "./Showcase";
+import WindowIcon from "./Window";
+import Glass from "./Glass";
+
+function External({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
+
 function Contact() {
-  const [copied, set] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+  const address = useRef<HTMLAnchorElement>(null);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(email);
-      set(true);
-      setTimeout(() => set(false), 1800);
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
     } catch {
-      window.location.href = "mailto:" + email;
+      if (address.current)
+        window.getSelection()?.selectAllChildren(address.current);
     }
   }
   return (
-    <div className="contact">
-      <span>
-        <a href={"mailto:" + email}>{email}</a>
+    <>
+      <h2>Get in touch</h2>
+      <div className="email">
+        <a ref={address} href={"mailto:" + profile.email}>
+          {profile.email}
+        </a>
         <button
+          type="button"
           aria-label={copied ? "Email copied" : "Copy email"}
-          title={copied ? "Copied" : "Copy email"}
           onClick={copy}
         >
           {copied ? <Check /> : <Copy />}
         </button>
-      </span>
-      <a href="https://github.com/ggggzj">GitHub</a>
-      <a href="https://www.linkedin.com/in/zhengjiaguo/">LinkedIn</a>
-    </div>
+        <span role="status">{copied && "Copied"}</span>
+      </div>
+      <div className="links">
+        <External href={profile.linkedin}>LinkedIn</External>
+        <External href={profile.github}>GitHub</External>
+        <External href={profile.scholar}>Google Scholar</External>
+      </div>
+    </>
   );
 }
-export default function Portfolio() {
+
+function DirectoryRow({
+  id,
+  name,
+  description,
+}: {
+  id: Page;
+  name: string;
+  description: string;
+}) {
   return (
-    <main id="top">
-      <header>
-        <div className="heading">
-          <h1>Zhengjia Guo</h1>
-          <a
-            href={process.env.PUBLIC_URL + "/Zhengjia-Guo.pdf"}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Résumé <ArrowUpRight />
-          </a>
-        </div>
-        <p>
-          Software engineer working on search and applied AI.
-          <br />
-          MS in Computer Science at USC, December 2026.
-        </p>
-        <Contact />
-      </header>
-      <Showcase />
-      <details className="earlier">
-        <summary>
-          Earlier projects <ChevronDown />
-        </summary>
-        <ul>
-          <li>
-            Image compression — My model preserved detail in important regions.
-            Across 100 images, structural similarity rose from 0.51 to 0.63
-            compared with JPEG at the same file size.
-          </li>
-          <li>
-            Customer segmentation — I grouped 2,240 customer profiles into five
-            clusters with K-means.
-          </li>
-          <li>
-            Building maintenance — I used Unity and Vuforia to overlay 3D pipes
-            on printed floor plans.
-          </li>
-          <li>
-            Warehouse robotics — I built a vision system for picking up blocks
-            in a simulation.
-          </li>
-          <li>
-            Smart ventilation — I built an Arduino controller that responds to
-            sensor changes in under a second.
-          </li>
-        </ul>
-      </details>
-      <section id="experience">
-        <h2>Experience</h2>
-        {jobs.map((j) => (
-          <div className="job" key={j.company}>
-            <div className="heading">
-              <h3>{j.company}</h3>
-              <small>{j.date}</small>
-            </div>
-            <div className="role">{j.role}</div>
-            <p>{j.summary}</p>
-            <details>
-              <summary>
-                More details <ChevronDown />
-              </summary>
-              <ul>
-                {j.notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
-            </details>
-          </div>
+    <a className="row" href={"#" + id} aria-label={name}>
+      <strong>{name}/</strong>
+      <span>{description}</span>
+      <ChevronRight aria-hidden="true" />
+    </a>
+  );
+}
+
+function Notes({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <details>
+      <summary>{title}</summary>
+      <ul>
+        {items.map((note) => (
+          <li key={note}>{note}</li>
         ))}
-      </section>
-      <section id="education">
-        <h2>Education</h2>
-        <div className="heading">
-          <h3>University of Southern California</h3>
-          <small>Jan 2024 – Dec 2026</small>
+      </ul>
+    </details>
+  );
+}
+
+function ProjectView({ id }: { id: Project }) {
+  const project = projects[id];
+  return (
+    <>
+      <h2>{project.name}</h2>
+      <p>{project.summary}</p>
+      <p className="meta">{project.stack}</p>
+      {id === "compression" ? (
+        <table className="benchmark">
+          <caption>100 images compared at equal file sizes</caption>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>JPEG</th>
+              <th>My pipeline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">SSIM ↑</th>
+              <td>0.51</td>
+              <td>0.63</td>
+            </tr>
+            <tr>
+              <th scope="row">LPIPS ↓</th>
+              <td>0.41</td>
+              <td>0.36</td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <div className="links">
+          {Object.entries(project.links).map(([label, url]) => (
+            <External key={label} href={url}>
+              {label}
+            </External>
+          ))}
+          {id === "coffeecompass" ? <Demo /> : <Gallery id={id} />}
         </div>
-        <p>MS in Computer Science · Los Angeles, CA</p>
-      </section>
-      <footer>
-        <a href={"mailto:" + email}>{email}</a>
-        <a href="https://scholar.google.com/citations?user=7hLJq8UAAAAJ">
-          Google Scholar
-        </a>
-        <a href="#top">Back to top ↑</a>
-      </footer>
+      )}
+      <Notes title="How I built it" items={project.notes} />
+    </>
+  );
+}
+
+function InternshipView({ id }: { id: Internship }) {
+  const job = internships[id];
+  return (
+    <>
+      <h2>{"company" in job ? job.company : job.name}</h2>
+      <p className="meta">
+        {job.role} · {job.location} · {job.date}
+      </p>
+      <p>{job.summary}</p>
+      <Notes title="Engineering notes" items={job.notes} />
+      {"url" in job && (
+        <div className="links">
+          <External href={job.url}>{job.name}</External>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Content({ page, run }: { page: Page; run: (cmd: Command) => void }) {
+  if (isProject(page)) return <ProjectView id={page} />;
+  if (isInternship(page)) return <InternshipView id={page} />;
+  switch (page) {
+    case "projects":
+      return (
+        <nav aria-label="Projects">
+          {Object.entries(projects).map(([id, p]) => (
+            <DirectoryRow
+              key={id}
+              id={id as Project}
+              name={p.name}
+              description={p.tagline}
+            />
+          ))}
+        </nav>
+      );
+    case "experience":
+      return (
+        <nav aria-label="Experience">
+          {Object.entries(internships).map(([id, j]) => (
+            <DirectoryRow
+              key={id}
+              id={id as Internship}
+              name={j.name}
+              description={j.role}
+            />
+          ))}
+        </nav>
+      );
+    case "about":
+      return (
+        <>
+          <h2>It started with a window.</h2>
+          <p>
+            In Beijing, I programmed an Arduino to open a window. Later, I used
+            augmented reality to reveal the pipes behind a wall. At USC, I
+            started building search tools for everyday questions, from where to
+            study to which jobs to apply for.
+          </p>
+          <div className="links">
+            <a href="#education">education</a>
+            <a href="#research">research</a>
+            <a href="#now">now</a>
+            <a href="#help">all commands</a>
+          </div>
+        </>
+      );
+    case "education":
+      return (
+        <>
+          <h2>University of Southern California</h2>
+          <p>MS in Computer Science · Los Angeles</p>
+          <p className="meta">Jan 2024 – Dec 2026</p>
+          <h2>Beijing University of Civil Engineering and Architecture</h2>
+          <p>
+            Bachelor’s in Building Electrical Engineering and
+            Intellectualization
+          </p>
+          <p className="meta">Sep 2019 – Jun 2023</p>
+          <div className="links">
+            <a href="#research">Research &amp; earlier projects →</a>
+          </div>
+        </>
+      );
+    case "research":
+      return (
+        <>
+          <h2>From buildings to computer vision</h2>
+          <p>
+            I worked on building information modeling in Beijing. At USC, I
+            explored how to preserve the most important parts of an image during
+            compression.
+          </p>
+          <div className="links">
+            <a href="#compression">Image compression results →</a>
+          </div>
+          <Notes
+            title="Buildings, robotics & earlier work"
+            items={[
+              "I used Unity and Vuforia to overlay 3D pipes on printed building plans for maintenance teams.",
+              "I programmed a robot to recognize colored blocks and guide its arm to pick them up.",
+              "I built an Arduino controller to open and close a window from a phone, a remote or a button.",
+              "I grouped 2,240 customer profiles into five clusters using K-means.",
+            ]}
+          />
+          <div className="links">
+            <External href={profile.scholar}>Google Scholar</External>
+          </div>
+        </>
+      );
+    case "now":
+      return (
+        <>
+          <h2>Making job search less ambiguous</h2>
+          <p>
+            I’m working on BingoCareer. One question I keep coming back to is
+            when a job search tool should give an answer and when it should
+            simply show the source text.
+          </p>
+          <div className="links">
+            <a href="#bingocareer">BingoCareer →</a>
+            <a href="#experience">Experience →</a>
+          </div>
+        </>
+      );
+    case "contact":
+      return <Contact />;
+    case "resume":
+      return (
+        <>
+          <nav aria-label="Choose a résumé" className="resumes">
+            <External href={profile.aiResume}>
+              <strong>AI Engineer</strong>
+              <span>Model evaluation, retrieval &amp; vision</span>
+              <small>PDF</small>
+            </External>
+            <External href={profile.sdeResume}>
+              <strong>Software Engineer</strong>
+              <span>Backend, data pipelines &amp; mobile</span>
+              <small>PDF</small>
+            </External>
+          </nav>
+        </>
+      );
+    case "help":
+      return (
+        <>
+          <h2>Commands</h2>
+          <p>
+            Click a command or type a project name. Use ↑ and ↓ for your
+            history. Press Esc to go home.
+          </p>
+          <div className="links commands">
+            {[
+              "projects",
+              "experience",
+              "about",
+              "education",
+              "research",
+              "now",
+              "contact",
+              "resume",
+            ].map((cmd) => (
+              <a key={cmd} href={"#" + cmd}>
+                {cmd}
+              </a>
+            ))}
+            <button onClick={() => run("theme")}>theme</button>
+            <button onClick={() => run("clear")}>clear</button>
+          </div>
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
+function Prefix() {
+  return (
+    <span aria-hidden="true" className="prefix">
+      <b>~</b>%
+    </span>
+  );
+}
+
+function CommandLine({
+  run,
+  empty,
+}: {
+  run: (cmd: Command) => void;
+  empty: boolean;
+}) {
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const reset = () => {
+      setError(false);
+      if (field.current) field.current.value = "";
+    };
+    window.addEventListener("hashchange", reset);
+    return () => window.removeEventListener("hashchange", reset);
+  }, []);
+  const history = useRef<string[]>([]);
+  const cursor = useRef(0);
+  const field = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <form
+        className="command"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const input = field.current!;
+          const raw = input.value.trim();
+          if (raw) history.current = [...history.current.slice(-29), raw];
+          cursor.current = history.current.length;
+          const cmd = parseCommand(raw);
+          setError(!cmd);
+          if (!cmd) {
+            input.select();
+            return;
+          }
+          input.value = "";
+          run(cmd);
+        }}
+      >
+        <Prefix />
+        <label className="field">
+          <input
+            type="text"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            autoComplete="off"
+            maxLength={100}
+            enterKeyHint="go"
+            ref={field}
+            aria-label="Portfolio command"
+            placeholder="Command"
+            onChange={() => setError(false)}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Escape") {
+                e.currentTarget.value = "";
+                setError(false);
+              }
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                setError(false);
+                cursor.current = Math.max(
+                  0,
+                  Math.min(
+                    history.current.length,
+                    cursor.current + (e.key === "ArrowUp" ? -1 : 1),
+                  ),
+                );
+                e.currentTarget.value = history.current[cursor.current] || "";
+              }
+            }}
+          />
+          <span aria-hidden="true" className="hint">
+            {empty ? "Type home to return" : "Type help or click a link"}
+          </span>
+        </label>
+        <button className="send" type="submit" aria-label="Run command">
+          <CornerDownLeft />
+        </button>
+      </form>
+      {error && (
+        <p className="error" role="status">
+          Unknown command. Try{" "}
+          <a href="#help" onClick={() => setError(false)}>
+            help
+          </a>
+          .
+        </p>
+      )}
+    </>
+  );
+}
+
+function preferredDark() {
+  try {
+    const saved = localStorage.getItem("portfolio-theme");
+    if (saved) return saved === "dark";
+  } catch {}
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+}
+
+export default function Portfolio() {
+  const [page, setPage] = useState(pageFromHash);
+  const [dark, setDark] = useState(preferredDark);
+  const parent = isInternship(page) ? "experience" : "projects";
+  function run(cmd: Command) {
+    if (cmd === "theme" || cmd === "dark" || cmd === "light") {
+      const next = cmd === "theme" ? !dark : cmd === "dark";
+      setDark(next);
+      try {
+        localStorage.setItem("portfolio-theme", next ? "dark" : "light");
+      } catch {}
+      return;
+    }
+    window.location.hash = cmd === "back" ? parent : cmd;
+  }
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    const escape = (e: KeyboardEvent) => {
+      if (
+        e.key === "Escape" &&
+        !e.isComposing &&
+        !document.querySelector("dialog[open]")
+      )
+        window.location.hash = "projects";
+    };
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("keydown", escape);
+    };
+  }, []);
+  useEffect(() => {
+    const title = isProject(page) ? projects[page].name : page;
+    document.title =
+      (page === "projects" ? "" : title + " · ") +
+      `${profile.name} — Software Engineer`;
+  }, [page]);
+  return (
+    <main className={dark ? "desktop dark" : "desktop"}>
+      <Glass>
+        <header>
+          <div className="lights" aria-hidden="true">
+            <b />
+            <b />
+            <b />
+          </div>
+          <a
+            href="#projects"
+            className="title"
+            aria-label={`${profile.name} home`}
+          >
+            <svg width="17" height="15" viewBox="0 0 20 16" aria-hidden="true">
+              <defs>
+                <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1">
+                  <stop stopColor="#93d7ff" />
+                  <stop offset="1" stopColor="#4b9fe4" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M1 4V2.5Q1 1 2.5 1H7L9 3H17.5Q19 3 19 4.5V13H1Z"
+                fill="#4494db"
+              />
+              <rect
+                x="1"
+                y="4"
+                width="18"
+                height="11"
+                rx="1.8"
+                fill="url(#folder)"
+              />
+            </svg>
+            {profile.username} — zsh
+          </a>
+          <button
+            className="theme"
+            onClick={() => run("theme")}
+            aria-label={dark ? "Use light glass" : "Use dark glass"}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        </header>
+        <div className="body">
+          {page !== "clear" && (
+            <>
+              <div className="prompt">
+                <Prefix />
+                whoami
+              </div>
+              <div className="hero">
+                <h1>{profile.name}</h1>
+                <p className="role">
+                  Software Engineer · <span>Search &amp; Applied AI</span>
+                </p>
+                <p className="bio">USC MSCS · Los Angeles, CA</p>
+                <a
+                  className="window"
+                  href={page === "about" ? "#projects" : "#about"}
+                  aria-label={
+                    page === "about" ? "Return to projects" : "Open my story"
+                  }
+                  aria-current={page === "about" ? "page" : undefined}
+                >
+                  <WindowIcon />
+                </a>
+              </div>
+            </>
+          )}
+          <section
+            className="output"
+            aria-live="polite"
+            aria-label="Command output"
+          >
+            {page !== "clear" && (
+              <>
+                <div className="heading">
+                  <div className="prompt">
+                    <Prefix />
+                    {promptFor(page)}
+                  </div>
+                  {page !== "projects" && (
+                    <a
+                      className="back"
+                      href={"#" + parent}
+                      aria-label={"Back to " + parent}
+                    >
+                      ← <span>{parent}</span>
+                    </a>
+                  )}
+                </div>
+                <Content key={page} page={page} run={run} />
+              </>
+            )}
+          </section>
+          <CommandLine run={run} empty={page === "clear"} />
+        </div>
+        <footer>
+          {["experience", "about", "contact"].map((link) => (
+            <a
+              key={link}
+              href={"#" + link}
+              aria-current={
+                page === link || parent === link ? "page" : undefined
+              }
+            >
+              {link}
+            </a>
+          ))}
+          <a
+            className="resume"
+            href="#resume"
+            aria-current={page === "resume" ? "page" : undefined}
+          >
+            Résumé
+            <ChevronRight aria-hidden="true" />
+          </a>
+          <External href={profile.github}>GitHub</External>
+        </footer>
+      </Glass>
     </main>
   );
 }

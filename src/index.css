@@ -8,3 +8,47 @@ h3,
 p {
   margin: 0;
 }
+body {
+  background: #567889;
+  font:
+    14px/1.55 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+a,
+input {
+  color: inherit;
+  letter-spacing: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  text-decoration: none;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+svg {
+  display: block;
+  flex: none;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection {
+  background: #2560ae;
+  color: white;
+}

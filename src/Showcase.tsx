@@ -1,15 +1,6 @@
 import { useState, useRef } from "react";
-import {
-  ArrowRight,
-  ArrowLeft,
-  Maximize2,
-  X,
-  Coffee,
-  Check,
-  ArrowUpRight,
-  ChevronDown,
-  Search,
-} from "lucide-react";
+import { ArrowRight, ArrowLeft, X, Coffee, Check, Images } from "lucide-react";
+import { projects } from "./content";
 const cafes = [
   {
     name: "Fig Street Coffee",
@@ -69,32 +60,57 @@ function CafeDemo() {
     </div>
   );
 }
-const gallery = [
-  { src: "bingo.png", title: "Job search" },
-  { src: "jobs.png", title: "Employer history" },
-  { src: "extension.jpg", title: "Chrome extension" },
-];
-const map = [{ src: "tipplers.png", title: "Los Angeles cocktail map" }];
-function Gallery({ isMap }: { isMap: boolean }) {
+const galleries = {
+  trojanwalk: {
+    label: "Campus preview",
+    slides: [
+      { src: "usc-sandbox.jpg", title: "University Park Campus at night" },
+    ],
+  },
+  bingocareer: {
+    label: "Screenshots",
+    slides: [
+      { src: "bingo.png", title: "Job search" },
+      { src: "jobs.png", title: "Employer history" },
+      { src: "extension.jpg", title: "Chrome extension" },
+    ],
+  },
+  tipplers: {
+    label: "Map preview",
+    slides: [{ src: "tipplers.png", title: "Los Angeles cocktail map" }],
+  },
+};
+export function Gallery({ id }: { id: keyof typeof galleries }) {
   const [slide, set] = useState(0),
     dialog = useRef<HTMLDialogElement>(null);
-  const slides = isMap ? map : gallery;
+  const { label, slides } = galleries[id];
+  const multiple = slides.length > 1;
   const { src, title } = slides[slide];
   const move = (dir: number) =>
     set((v) => (v + slides.length + dir) % slides.length);
   const touch = useRef(0);
   const controls = (
     <div className="controls">
-      {!isMap && (
+      {multiple && (
         <button aria-label="Previous screenshot" onClick={() => move(-1)}>
           <ArrowLeft />
         </button>
       )}
       <span aria-live="polite">
-        {!isMap && "0" + (slide + 1) + " / 03 · "}
+        {multiple && `${slide + 1} / ${slides.length} · `}
         {title}
       </span>
-      {!isMap && (
+      {id === "trojanwalk" && (
+        <a
+          className="credit"
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          © OpenStreetMap contributors
+        </a>
+      )}
+      {multiple && (
         <button aria-label="Next screenshot" onClick={() => move(1)}>
           <ArrowRight />
         </button>
@@ -104,8 +120,9 @@ function Gallery({ isMap }: { isMap: boolean }) {
   const shot = (
     <img
       key={src}
+      loading="lazy"
       src={process.env.PUBLIC_URL + "/work/" + src}
-      alt={(isMap ? "Tipplers" : "BingoCareer") + " — " + title}
+      alt={projects[id].name + " — " + title}
     />
   );
   return (
@@ -119,15 +136,11 @@ function Gallery({ isMap }: { isMap: boolean }) {
     >
       <button
         className="preview"
-        aria-label={
-          isMap ? "Enlarge Tipplers map" : "View BingoCareer screenshots"
-        }
+        aria-haspopup="dialog"
+        aria-label={`View ${projects[id].name} ${label.toLowerCase()}`}
         onClick={() => dialog.current?.showModal()}
       >
-        {shot}
-        <span>
-          <Maximize2 />
-        </span>
+        <Images /> {label}
       </button>
       <dialog
         ref={dialog}
@@ -153,54 +166,17 @@ function Gallery({ isMap }: { isMap: boolean }) {
     </div>
   );
 }
-const works = [
-  {
-    name: "BingoCareer",
-    href: "https://bingocareer.com/",
-    action: "Website",
-    summary:
-      "I built a job board and a Chrome extension that show employers’ H-1B filing history. 70+ people use the extension across four job boards.",
-    notes: [
-      "I used openpyxl to turn 555 MB of U.S. Department of Labor filings into 72,000 PostgreSQL records. The React app and extension share a FastAPI backend.",
-      "The classifier sometimes read legal disclaimers as refusals to sponsor. Adding exceptions cut false flags from 694 to 153 across the same 8,607 job listings.",
-      "On 268 labeled postings, the rules matched the 0.95 F1 score of two local models (7B and 14B) and had higher precision.",
-    ],
-  },
-  {
-    name: "CoffeeCompass",
-    href: "https://github.com/ggggzj/Coffee-Compass",
-    action: "GitHub",
-    summary:
-      "Search 100+ cafés near USC in English or Chinese. In load tests, 95% of searches took under 250 ms.",
-    notes: [
-      "I combined pgvector similarity search with SQL filters for requests like “a quiet café with outlets.”",
-      "An HNSW index, cached queries and batched embeddings reduced p95 latency by 30% in k6 tests.",
-      "The agent sometimes repeated the same search seven times. I revised the prompt, limited tool calls and added a test that checks for one search per turn.",
-    ],
-  },
-  {
-    name: "Tipplers",
-    href: "https://ggggzj.github.io/Tipplers-Cocktail-Map/",
-    action: "Open map",
-    summary:
-      "I mapped 30 cocktail bars in Los Angeles. You can filter by price, atmosphere or spirit and save your favorites.",
-    notes: [],
-  },
-];
-function Demo() {
+export function Demo() {
   const modal = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button
         className="query"
+        aria-haspopup="dialog"
         onClick={() => modal.current?.showModal()}
         aria-label="Try CoffeeCompass sample filters"
       >
-        <span>
-          <Search />
-          Quiet café with outlets
-        </span>
-        <span>Try sample filters</span>
+        <Coffee /> Try sample filters
       </button>
       <dialog
         className="demo"
@@ -220,63 +196,5 @@ function Demo() {
         <CafeDemo />
       </dialog>
     </>
-  );
-}
-export default function Showcase() {
-  const [expanded, setExpanded] = useState<string[]>([]);
-  return (
-    <section id="projects">
-      <h2>Projects</h2>
-      {works.map((w, i) => (
-        <article key={w.name} id={w.name.toLowerCase()}>
-          <div className="copy">
-            <h3>
-              <a href={w.href}>
-                {w.name}
-                <ArrowUpRight />
-              </a>
-            </h3>
-            <p>{w.summary}</p>
-            <div className="links">
-              <a href={w.href}>{w.action}</a>
-              {i === 0 && (
-                <a href="https://chromewebstore.google.com/detail/h1b-checker-for-linkedin/fjlefpeahmeahjbadnnogdnailahdafe">
-                  Chrome extension
-                </a>
-              )}
-              {i === 2 && (
-                <a href="https://github.com/ggggzj/Tipplers-Cocktail-Map">
-                  GitHub
-                </a>
-              )}
-              {w.notes.length > 0 && (
-                <button
-                  className="notes"
-                  aria-expanded={expanded.includes(w.name)}
-                  aria-controls={w.name + "-notes"}
-                  onClick={() =>
-                    setExpanded((prev) =>
-                      prev.includes(w.name)
-                        ? prev.filter((n) => n !== w.name)
-                        : [...prev, w.name],
-                    )
-                  }
-                >
-                  How I built it <ChevronDown />
-                </button>
-              )}
-            </div>
-            <ul hidden={!expanded.includes(w.name)} id={w.name + "-notes"}>
-              {w.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="media">
-            {i === 1 ? <Demo /> : <Gallery isMap={i === 2} />}
-          </div>
-        </article>
-      ))}
-    </section>
   );
 }
